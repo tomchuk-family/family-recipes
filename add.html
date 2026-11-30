@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add a recipe</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍳</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="site-title" href="index.html" id="siteTitle">Tomchuk Family Recipes</a>
+    <a class="btn" href="index.html">All recipes</a>
+  </header>
+
+  <main>
+    <form class="form-card" id="recipeForm" novalidate>
+      <h1 id="formTitle">Add a recipe</h1>
+
+      <div class="field">
+        <label for="title">Recipe name</label>
+        <input type="text" id="title" required autocomplete="off">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="dish">Type</label>
+          <input type="text" id="dish" list="dishList" placeholder="Main, Dessert, Bread…">
+          <datalist id="dishList"></datalist>
+        </div>
+        <div class="field">
+          <label for="protein">Protein</label>
+          <input type="text" id="protein" list="proteinList" placeholder="Chicken, Beef…">
+          <datalist id="proteinList"></datalist>
+          <p class="hint">Leave blank for desserts and sides. For two, use a comma: Pork, Beef</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="serves">Serves</label>
+          <input type="text" id="serves" placeholder="4–6">
+        </div>
+        <div class="field">
+          <label for="time">Time</label>
+          <input type="text" id="time" placeholder="45 min">
+        </div>
+        <div class="field">
+          <label for="from">Recipe from</label>
+          <input type="text" id="from" placeholder="Grandma, Aunt Crystal…">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="intro">Short description</label>
+        <input type="text" id="intro" placeholder="Optional: one line about the dish">
+      </div>
+
+      <div class="field">
+        <label for="ingredients">Ingredients</label>
+        <p class="hint" id="ingHint">One per line. Start a line with # to add a heading, like # Frosting. Bullets pasted from Word are removed for you.</p>
+        <textarea id="ingredients" class="tall" aria-describedby="ingHint"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="steps">Directions</label>
+        <p class="hint" id="stepHint">One step per line. Steps are numbered for you, so pasted numbers are removed. # headings work here too.</p>
+        <textarea id="steps" class="tall" aria-describedby="stepHint"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="notes">Notes</label>
+        <textarea id="notes" placeholder="Tips, substitutions, who loves it"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="photo">Photo</label>
+        <input type="file" id="photo" accept="image/*">
+        <p class="hint">Take a picture or choose one. It's resized automatically before uploading.</p>
+        <img id="photoPreview" class="photo-preview" alt="" hidden>
+        <label id="removePhotoWrap" hidden><input type="checkbox" id="removePhoto"> Remove the current photo</label>
+      </div>
+
+      <div class="actions">
+        <button class="btn solid" type="submit" id="saveBtn">Save recipe</button>
+        <button class="btn danger" type="button" id="deleteBtn" hidden>Delete recipe</button>
+      </div>
+      <div class="status" id="status" role="status"></div>
+    </form>
+
+    <section class="form-card" id="connect">
+      <h2>Connect to GitHub</h2>
+      <p id="connState">Saving needs a GitHub access key on this device. You only do this once per device.</p>
+      <div class="field">
+        <label for="token">Access key</label>
+        <input type="password" id="token" autocomplete="off" placeholder="github_pat_…">
+      </div>
+      <div class="actions">
+        <button class="btn solid" type="button" id="saveToken">Save key</button>
+        <button class="btn" type="button" id="forgetToken">Remove key from this device</button>
+      </div>
+      <div class="status" id="tokenStatus" role="status"></div>
+      <details>
+        <summary>How to get an access key</summary>
+        <ol class="howto">
+          <li>Sign in to GitHub and open Settings, then Developer settings, then Personal access tokens, then Fine-grained tokens.</li>
+          <li>Choose Generate new token. Give it a name like "Recipe site".</li>
+          <li>Under Repository access, choose Only select repositories and pick the recipe site's repository.</li>
+          <li>Under Permissions, set Contents to Read and write. Leave everything else alone.</li>
+          <li>Generate the token, copy it, and paste it above.</li>
+        </ol>
+        <p class="hint">The key can only change this one repository. It's stored in this browser only.</p>
+      </details>
+    </section>
+  </main>
+</div>
+<script src="assets/config.js"></script>
+<script src="assets/shared.js"></script>
+<script src="assets/add.js"></script>
+</body>
+</html>

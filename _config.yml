@@ -1,0 +1,7 @@
+# Jekyll settings for GitHub Pages. You shouldn't need to change these.
+title: Tomchuk Family Recipes
+collections:
+  recipes:
+    output: false
+exclude:
+  - README.md

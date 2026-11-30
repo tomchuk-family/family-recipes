@@ -1,0 +1,9 @@
+---
+layout: null
+permalink: /recipes.json
+---
+[
+{%- for r in site.recipes -%}
+{"slug":{{ r.slug | jsonify }},"path":{{ r.relative_path | jsonify }},"title":{{ r.title | jsonify }},"dish":{{ r.dish | jsonify }},"protein":{{ r.protein | jsonify }},"from":{{ r.from | jsonify }},"serves":{{ r.serves | jsonify }},"time":{{ r.time | jsonify }},"photo":{{ r.photo | jsonify }},"intro":{{ r.intro | jsonify }},"ingredients":{{ r.ingredients | jsonify }},"steps":{{ r.steps | jsonify }},"notes":{{ r.notes | jsonify }}}{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+]

@@ -88,3 +88,39 @@
 
   window.Recipes = { cfg, repoInfo, loadRecipes, splitList, parseLines, cleanLines, slugify, esc };
 })();
+
+// ---------- Light / dark toggle ----------
+// The page follows the device setting until someone taps the toggle; then
+// their choice is remembered in this browser.
+(function () {
+  const root = document.documentElement;
+  const KEY = "recipeSiteTheme";
+  const prefersDark = () => window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  const current = () => root.dataset.theme || (prefersDark() ? "dark" : "light");
+  const MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+  const SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>';
+
+  function paint() {
+    const dark = current() === "dark";
+    document.querySelectorAll("[data-theme-toggle]").forEach((b) => {
+      b.innerHTML = dark ? SUN : MOON;
+      b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+      b.title = b.getAttribute("aria-label");
+    });
+  }
+  function bind(scope) {
+    (scope || document).querySelectorAll("[data-theme-toggle]:not([data-bound])").forEach((b) => {
+      b.dataset.bound = "1";
+      b.addEventListener("click", () => {
+        const next = current() === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+        paint();
+      });
+    });
+    paint();
+  }
+  if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", paint);
+  window.Recipes.theme = { bind };
+  document.addEventListener("DOMContentLoaded", () => bind());
+})();

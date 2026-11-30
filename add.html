@@ -4,23 +4,25 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Add a recipe</title>
+<script>try{var t=localStorage.getItem("recipeSiteTheme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍳</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recipes">
+<title>Add a recipe</title>
 </head>
 <body>
 <div class="wrap">
-  <header class="masthead">
-    <a class="site-title" href="index.html" id="siteTitle">Tomchuk Family Recipes</a>
-    <a class="btn" href="index.html">All recipes</a>
+  <header class="page-head">
+    <a class="back" href="index.html">‹ Recipes</a>
+    <button class="icon-btn" type="button" data-theme-toggle></button>
   </header>
-
+  <h1 class="form-title" id="formTitle">Add Recipe</h1>
   <main>
     <form class="form-card" id="recipeForm" novalidate>
-      <h1 id="formTitle">Add a recipe</h1>
 
       <div class="field">
         <label for="title">Recipe name</label>
@@ -86,9 +88,9 @@
         <label id="removePhotoWrap" hidden><input type="checkbox" id="removePhoto"> Remove the current photo</label>
       </div>
 
-      <div class="actions">
-        <button class="btn solid" type="submit" id="saveBtn">Save recipe</button>
-        <button class="btn danger" type="button" id="deleteBtn" hidden>Delete recipe</button>
+      <div class="form-actions">
+        <button class="btn-primary" type="submit" id="saveBtn">Save Recipe</button>
+        <button class="btn-plain btn-danger" type="button" id="deleteBtn" hidden>Delete Recipe</button>
       </div>
       <div class="status" id="status" role="status"></div>
     </form>
@@ -100,9 +102,9 @@
         <label for="token">Access key</label>
         <input type="password" id="token" autocomplete="off" placeholder="github_pat_…">
       </div>
-      <div class="actions">
-        <button class="btn solid" type="button" id="saveToken">Save key</button>
-        <button class="btn" type="button" id="forgetToken">Remove key from this device</button>
+      <div class="form-actions">
+        <button class="btn-primary" type="button" id="saveToken">Save Key</button>
+        <button class="btn-plain" type="button" id="forgetToken">Remove Key from This Device</button>
       </div>
       <div class="status" id="tokenStatus" role="status"></div>
       <details>

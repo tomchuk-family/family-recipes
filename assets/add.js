@@ -11,7 +11,7 @@
   let existing = null;      // recipe being edited
   let newPhoto = null;      // resized Blob waiting to upload
 
-  if (cfg.title) $("siteTitle").textContent = cfg.title;
+  
 
   // ---------- token ----------
   function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
@@ -264,7 +264,7 @@
           $("removePhotoWrap").hidden = false;
         }
         $("deleteBtn").hidden = false;
-        $("saveBtn").textContent = "Save changes";
+        $("saveBtn").textContent = "Save Changes";
       }
     })
     .catch(() => {

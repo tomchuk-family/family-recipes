@@ -1,12 +1,36 @@
 (function () {
   const { cfg, loadRecipes, parseLines, esc } = window.Recipes;
   const app = document.getElementById("app");
-  const DISH_ORDER = ["Appetizer", "Main", "Side", "Salad", "Bread", "Breakfast", "Dessert", "Drink", "Cocktail"];
 
-  if (cfg.title) {
-    document.getElementById("siteTitle").textContent = cfg.title;
-    document.title = cfg.title;
-  }
+  const DISH_ORDER = ["Appetizer", "Main", "Side", "Salad", "Bread", "Breakfast", "Dessert", "Drink", "Cocktail"];
+  const PLURAL = {
+    Appetizer: "Appetizers", Main: "Mains", Side: "Sides", Salad: "Salads", Bread: "Breads",
+    Breakfast: "Breakfast", Dessert: "Desserts", Drink: "Drinks", Cocktail: "Cocktails",
+  };
+  const plural = (d) => PLURAL[d] || (d ? d + "s" : "Recipes");
+  const typeKey = (d) => String(d || "").toLowerCase().replace(/[^a-z]/g, "");
+
+  // Simple line icons, one per type, drawn white on the color gradient.
+  const ICON = {
+    main: '<path d="M8 3v7a3 3 0 0 0 6 0V3M11 3v18M18 3c-2 2-2 7 0 9v9"/>',
+    dessert: '<path d="M3 20h18L12 6z"/><path d="M6.5 15h11"/><circle cx="12" cy="4" r="1.3"/>',
+    drink: '<path d="M6 4h12l-1.5 16h-9z"/><path d="M6.5 9h11"/>',
+    cocktail: '<path d="M4 4h16l-8 9z"/><path d="M12 13v7M8 20h8"/>',
+    salad: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 11c0-3 2-5 4-6M14 11c0-2 1.5-4 4-5"/>',
+    side: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7h8"/>',
+    bread: '<path d="M4 10a4 4 0 0 1 3-6h10a4 4 0 0 1 3 6v9H4z"/>',
+    breakfast: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    appetizer: '<path d="M3 17l15-9 3 9z"/><circle cx="12" cy="14" r="1"/><circle cx="16" cy="12" r="1"/>',
+  };
+  const icon = (d, size) =>
+    `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[typeKey(d)] || ICON.main}</svg>`;
+
+  const titleParts = () => {
+    const t = cfg.title || "Family Recipes";
+    const m = t.match(/^(.*?)\s*Recipes$/i);
+    return { big: "Recipes", small: m && m[1] ? m[1] : t };
+  };
+  document.title = cfg.title || "Recipes";
 
   let recipes = [];
   const filters = { q: "", dish: "", protein: "" };
@@ -31,61 +55,106 @@
     return true;
   }
 
-  function chips(label, key, values) {
-    const all = key === "dish" ? "All" : "Any";
-    const btn = (val, text) =>
-      `<button class="chip" type="button" data-key="${key}" data-val="${esc(val)}" aria-pressed="${filters[key] === val}">${esc(text)}</button>`;
-    return `<div class="filter-row" role="group" aria-label="${label}"><span>${label}</span>${btn("", all)}${values.map((v) => btn(v, v)).join("")}</div>`;
+  function subline(r, withDish) {
+    const bits = [];
+    if (withDish && r.dish) bits.push(r.dish);
+    if (r.proteins.length) bits.push(withDish ? r.proteins.join(" or ").toLowerCase() : r.proteins.join(" or "));
+    let s = bits.join(", ");
+    if (r.from) s += (s ? ", " : "") + "from " + r.from;
+    return s;
   }
 
-  function tile(r) {
-    const preview = parseLines(r.ingredients).flatMap((g) => g.items).slice(0, 3);
-    const tags = [r.dish, ...r.proteins].filter(Boolean);
-    return `<a class="tile" href="#${esc(r.slug)}">
-      ${r.photo ? `<img src="${esc(r.photo)}" alt="" loading="lazy">` : ""}
-      <div class="tile-head"><h2>${esc(r.title)}</h2></div>
-      ${r.photo ? "" : `<ul class="tile-lines" aria-hidden="true">${preview.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`}
-      <div class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-    </a>`;
+  function art(r, size) {
+    return r.photo
+      ? `<img src="${esc(r.photo)}" alt="" loading="lazy">`
+      : icon(r.dish, size);
   }
 
+  function card(r, withDish) {
+    return `<a class="card" href="#${esc(r.slug)}" data-type="${typeKey(r.dish)}">
+      <div class="art">${art(r, 44)}</div>
+      <div class="card-text"><div class="card-title">${esc(r.title)}</div>
+      <div class="card-sub">${esc(subline(r, withDish))}</div></div></a>`;
+  }
+
+  // ---------- Home ----------
   function renderHome() {
-    document.title = cfg.title || "Family Recipes";
+    document.title = cfg.title || "Recipes";
+    const t = titleParts();
     const dishes = uniqueSorted(recipes.map((r) => r.dish), DISH_ORDER);
     const proteins = uniqueSorted(recipes.flatMap((r) => r.proteins));
+    const seg = (key, all, values) =>
+      [["", all], ...values.map((v) => [v, v])].map(([v, label]) =>
+        `<button type="button" class="seg-btn" data-key="${key}" data-val="${esc(v)}" aria-pressed="${filters[key] === v}">${esc(label)}</button>`).join("");
+
     app.innerHTML = `
-      <div class="finder">
-        <input class="search" type="search" placeholder="Search recipes or ingredients" aria-label="Search recipes or ingredients" value="${esc(filters.q)}">
-        ${chips("Type", "dish", dishes)}
-        ${proteins.length ? chips("Protein", "protein", proteins) : ""}
-      </div>
-      <p class="count"></p>
-      <div class="grid"></div>`;
-    const search = app.querySelector(".search");
-    search.addEventListener("input", () => { filters.q = search.value.trim(); renderGrid(); });
-    app.querySelectorAll(".chip").forEach((b) =>
-      b.addEventListener("click", () => {
-        filters[b.dataset.key] = b.dataset.val;
-        app.querySelectorAll(`.chip[data-key="${b.dataset.key}"]`).forEach((o) =>
-          o.setAttribute("aria-pressed", o === b ? "true" : "false"));
-        renderGrid();
+      <div class="wrap home">
+        <header class="topbar">
+          <div class="titles">
+            <h1 id="pageTitle">${esc(t.big)}</h1>
+            <p class="family">${esc(t.small)}</p>
+          </div>
+          <div class="actions">
+            <label class="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" placeholder="Search" aria-label="Search recipes or ingredients" value="${esc(filters.q)}"></label>
+            <button class="icon-btn" type="button" data-theme-toggle></button>
+            <a class="btn-primary" href="add.html">Add Recipe</a>
+          </div>
+        </header>
+        <div class="controls">
+          <div class="segmented" role="group" aria-label="Type">${seg("dish", "All", dishes)}</div>
+          ${proteins.length ? `<div class="pills" role="group" aria-label="Protein">${seg("protein", "Any protein", proteins)}</div>` : ""}
+        </div>
+        <div id="results"></div>
+      </div>`;
+
+    const input = app.querySelector(".search input");
+    input.addEventListener("input", () => { filters.q = input.value.trim(); renderResults(); });
+    app.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => {
+      filters[b.dataset.key] = b.dataset.val;
+      app.querySelectorAll(`.seg-btn[data-key="${b.dataset.key}"]`).forEach((o) =>
+        o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+      renderResults();
+    }));
+    window.Recipes.theme.bind(app);
+    renderResults();
+  }
+
+  function renderResults() {
+    const out = document.getElementById("results");
+    const title = document.getElementById("pageTitle");
+    const browsing = !filters.dish && !filters.protein && !filters.q;
+
+    if (browsing) {
+      title.textContent = "Recipes";
+      const groups = DISH_ORDER.concat(uniqueSorted(recipes.map((r) => r.dish)).filter((d) => !DISH_ORDER.includes(d)))
+        .map((d) => [d, recipes.filter((r) => r.dish === d)])
+        .filter(([, list]) => list.length);
+      out.innerHTML = groups.map(([d, list]) => `
+        <section class="shelf">
+          <div class="shelf-head"><h2>${esc(plural(d))}</h2>
+            <button type="button" class="see-all" data-dish="${esc(d)}">See All ${list.length}</button></div>
+          <div class="shelf-row">${list.map((r) => card(r, false)).join("")}</div>
+        </section>`).join("");
+      out.querySelectorAll(".see-all").forEach((b) => b.addEventListener("click", () => {
+        const seg = app.querySelector(`.seg-btn[data-key="dish"][data-val="${CSS.escape(b.dataset.dish)}"]`);
+        if (seg) seg.click();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }));
-    renderGrid();
-  }
+      return;
+    }
 
-  function renderGrid() {
     const shown = recipes.filter(matches);
-    app.querySelector(".count").textContent =
-      `${shown.length} of ${recipes.length} recipe${recipes.length === 1 ? "" : "s"}`;
-    app.querySelector(".grid").innerHTML = shown.length
-      ? shown.map(tile).join("")
-      : `<div class="empty"><h2>No recipes match</h2><p>Try a different word, or set Type and Protein back to All and Any.</p></div>`;
+    title.textContent = filters.q ? "Search" : filters.dish ? plural(filters.dish) : filters.protein || "Recipes";
+    out.innerHTML = `<p class="count">${shown.length} recipe${shown.length === 1 ? "" : "s"}</p>` + (shown.length
+      ? `<div class="grid">${shown.map((r) => card(r, !filters.dish)).join("")}</div>`
+      : `<div class="empty"><h2>No recipes match</h2><p>Try a different word, or switch the type back to All.</p></div>`);
   }
 
+  // ---------- Recipe ----------
   function groupsHtml(groups, renderItems) {
     return groups.map((g) => (g.heading ? `<h3>${esc(g.heading)}</h3>` : "") + renderItems(g.items)).join("");
   }
-
   function subPanel(sub) {
     return `<p class="sub-title">No ${esc(sub.name)}? Try:</p><ul class="sub-list">${sub.options.map((o) => `
       <li><b>${esc(o.name)}</b>${o.amount ? `<span class="sub-amount">For this recipe: about ${esc(o.amount)}</span>` : ""}
@@ -98,51 +167,58 @@
     const ing = parseLines(r.ingredients);
     const steps = parseLines(r.steps);
     const notes = String(r.notes || "").trim().split(/\n\s*\n/).filter(Boolean);
-    const meta = [
-      r.dish && `<span><b>${esc(r.dish)}</b></span>`,
-      r.proteins.length && `<span>${esc(r.proteins.join(" or "))}</span>`,
-      r.serves && `<span>Serves <b>${esc(r.serves)}</b></span>`,
-      r.time && `<span>Time <b>${esc(r.time)}</b></span>`,
-      r.from && `<span>From <b>${esc(r.from)}</b></span>`,
+    const kicker = [r.dish, r.proteins.join(" or ")].filter(Boolean).join(", ");
+    const stats = [
+      r.serves && `<div class="stat"><span>Serves</span><b>${esc(r.serves)}</b></div>`,
+      r.time && `<div class="stat"><span>Time</span><b>${esc(r.time)}</b></div>`,
     ].filter(Boolean).join("");
-
     let n = 0, subCount = 0;
+
     app.innerHTML = `
-      <article class="recipe">
-        <a class="back" href="#">All recipes</a>
-        <div class="recipe-card">
-          <div class="recipe-top">
+      <article class="recipe" data-type="${typeKey(r.dish)}">
+        <div class="hero">
+          <div class="hero-bg">${r.photo ? `<img src="${esc(r.photo)}" alt="">` : ""}</div>
+          <nav class="hero-nav">
+            <a class="glass" href="#">‹ Recipes</a>
+            <div class="hero-actions">
+              <button class="glass icon" type="button" data-theme-toggle></button>
+              <a class="glass" href="add.html?edit=${encodeURIComponent(r.slug)}">Edit</a>
+            </div>
+          </nav>
+          <div class="wrap hero-text">
+            ${kicker ? `<p class="kicker">${esc(kicker)}</p>` : ""}
             <h1>${esc(r.title)}</h1>
-            <div class="meta">${meta}</div>
-            ${r.intro ? `<p class="intro">${esc(r.intro)}</p>` : ""}
+            ${r.from ? `<p class="from">From ${esc(r.from)}</p>` : ""}
           </div>
-          ${r.photo ? `<img class="hero-photo" src="${esc(r.photo)}" alt="${esc(r.title)}">` : ""}
         </div>
-        <div class="toolbar">
-          ${"wakeLock" in navigator ? `<button class="btn" type="button" id="awake" aria-pressed="false">Keep screen on</button>` : ""}
-          <a class="btn" href="add.html?edit=${encodeURIComponent(r.slug)}">Edit recipe</a>
-        </div>
-        <div class="columns">
-          <section class="panel">
-            <h2>Ingredients</h2>
-            ${ing.length ? groupsHtml(ing, (items) => `<ul class="ingredients">${items.map((i) => {
-              const sub = window.Subs ? window.Subs.suggest(i) : null;
-              const id = "sub" + (subCount++);
-              return `<li><label><input type="checkbox"><span>${esc(i)}</span></label>` +
-                (sub ? `<button class="swap" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Substitutes for ${esc(sub.name)}">Swap</button>` +
-                  `<div class="sub-panel" id="${id}" hidden>${subPanel(sub)}</div>` : "") + `</li>`;
-            }).join("")}</ul>`)
-              : `<p class="missing">No ingredients yet.</p>`}
-          </section>
-          <section class="panel">
-            <h2>Directions</h2>
-            ${steps.length ? groupsHtml(steps, (items) => `<ol class="steps">${items.map((s) =>
-              `<li><button type="button" data-i="${n++}">${esc(s)}</button></li>`).join("")}</ol>`)
-              : `<p class="missing">No directions yet. Use Edit recipe to add them.</p>`}
-            ${notes.length ? `<div class="notes"><h3>Notes</h3>${notes.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : ""}
-          </section>
+        <div class="wrap recipe-body">
+          <div class="stats">${stats}
+            ${"wakeLock" in navigator ? `<button class="stat-btn" type="button" id="awake" aria-pressed="false">Keep Screen On</button>` : ""}
+          </div>
+          ${r.intro ? `<p class="intro">${esc(r.intro)}</p>` : ""}
+          <div class="columns">
+            <section class="panel">
+              <h2>Ingredients</h2>
+              ${ing.length ? groupsHtml(ing, (items) => `<ul class="ingredients">${items.map((i) => {
+                const sub = window.Subs ? window.Subs.suggest(i) : null;
+                const id = "sub" + (subCount++);
+                return `<li><label><input type="checkbox"><span>${esc(i)}</span></label>` +
+                  (sub ? `<button class="swap" type="button" aria-expanded="false" aria-controls="${id}" aria-label="Substitutes for ${esc(sub.name)}">Swap</button>` +
+                    `<div class="sub-panel" id="${id}" hidden>${subPanel(sub)}</div>` : "") + `</li>`;
+              }).join("")}</ul>`) : `<p class="missing">No ingredients yet.</p>`}
+            </section>
+            <section class="panel">
+              <h2>Directions</h2>
+              ${steps.length ? groupsHtml(steps, (items) => `<ol class="steps">${items.map((s) =>
+                `<li><button type="button" data-i="${n++}">${esc(s)}</button></li>`).join("")}</ol>`)
+                : `<p class="missing">No directions yet. Tap Edit to add them.</p>`}
+            </section>
+          </div>
+          ${notes.length ? `<section class="panel notes"><h2>Notes</h2>${notes.map((p) => `<p>${esc(p)}</p>`).join("")}</section>` : ""}
         </div>
       </article>`;
+
+    window.Recipes.theme.bind(app);
 
     app.querySelectorAll(".swap").forEach((b) => b.addEventListener("click", () => {
       const panel = document.getElementById(b.getAttribute("aria-controls"));
@@ -152,7 +228,6 @@
       panel.hidden = open;
     }));
 
-    // Tap a step to mark it as the one you're on; earlier steps fade.
     const stepBtns = [...app.querySelectorAll(".steps button")];
     stepBtns.forEach((b, i) => b.addEventListener("click", () => {
       const already = b.classList.contains("current");
@@ -169,28 +244,21 @@
   async function toggleWake() {
     const btn = document.getElementById("awake");
     try {
-      if (wakeLock) {
-        await wakeLock.release();
-        wakeLock = null;
-      } else {
+      if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+      else {
         wakeLock = await navigator.wakeLock.request("screen");
         wakeLock.addEventListener("release", () => { wakeLock = null; syncWake(); });
       }
-    } catch (e) {
-      btn.textContent = "Screen can't stay on here";
-      return;
-    }
+    } catch (e) { btn.textContent = "Screen can't stay on here"; return; }
     syncWake();
   }
   function syncWake() {
     const btn = document.getElementById("awake");
     if (!btn) return;
     btn.setAttribute("aria-pressed", wakeLock ? "true" : "false");
-    btn.textContent = wakeLock ? "Screen stays on" : "Keep screen on";
-    btn.classList.toggle("solid", !!wakeLock);
+    btn.textContent = wakeLock ? "Screen Stays On" : "Keep Screen On";
   }
   document.addEventListener("visibilitychange", async () => {
-    // The browser drops the lock when the page is hidden; take it back.
     if (document.visibilityState === "visible" && document.getElementById("awake")?.getAttribute("aria-pressed") === "true" && !wakeLock) {
       try { wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
     }
@@ -202,16 +270,16 @@
     if (!slug) return renderHome();
     const r = recipes.find((x) => x.slug === slug);
     if (r) return renderRecipe(r);
-    app.innerHTML = `<div class="empty"><h2>This recipe isn't published yet</h2>
+    app.innerHTML = `<div class="wrap"><div class="empty"><h2>This recipe isn't published yet</h2>
       <p>New and edited recipes show up about a minute after saving. Refresh the page in a moment.</p>
-      <p><a href="#">Back to all recipes</a></p></div>`;
+      <p><a href="#">Back to all recipes</a></p></div></div>`;
   }
 
   window.addEventListener("hashchange", route);
   loadRecipes()
     .then((list) => { recipes = list; route(); })
     .catch(() => {
-      app.innerHTML = `<div class="empty"><h2>Recipes didn't load</h2>
-        <p>The recipe list (recipes.json) couldn't be read. If you just set up the site, GitHub Pages may still be building it; refresh in a minute.</p></div>`;
+      app.innerHTML = `<div class="wrap"><div class="empty"><h2>Recipes didn't load</h2>
+        <p>The recipe list couldn't be read. If you just set up the site, GitHub Pages may still be building it; refresh in a minute.</p></div></div>`;
     });
 })();

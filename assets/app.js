@@ -25,6 +25,9 @@
   const icon = (d, size) =>
     `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[typeKey(d)] || ICON.main}</svg>`;
 
+  // Each recipe has its own page at r/<slug>/ (built by GitHub Pages).
+  const recipeUrl = (slug) => "r/" + encodeURIComponent(slug) + "/";
+
   const titleParts = () => {
     const t = cfg.title || "Family Recipes";
     const m = t.match(/^(.*?)\s*Recipes$/i);
@@ -71,7 +74,7 @@
   }
 
   function card(r, withDish) {
-    return `<a class="card" href="#${esc(r.slug)}" data-type="${typeKey(r.dish)}">
+    return `<a class="card" href="${recipeUrl(r.slug)}" data-type="${typeKey(r.dish)}">
       <div class="art">${art(r, 44)}</div>
       <div class="card-text"><div class="card-title">${esc(r.title)}</div>
       <div class="card-sub">${esc(subline(r, withDish))}</div></div></a>`;
@@ -179,7 +182,7 @@
         <div class="hero">
           <div class="hero-bg">${r.photo ? `<img src="${esc(r.photo)}" alt="">` : ""}</div>
           <nav class="hero-nav">
-            <a class="glass" href="#">‹ Recipes</a>
+            <a class="glass" href="./">‹ Recipes</a>
             <div class="hero-actions">
               <button class="glass icon" type="button" data-theme-toggle></button>
               <a class="glass" href="add.html?edit=${encodeURIComponent(r.slug)}">Edit</a>
@@ -193,7 +196,10 @@
         </div>
         <div class="wrap recipe-body">
           <div class="stats">${stats}
-            ${"wakeLock" in navigator ? `<button class="stat-btn" type="button" id="awake" aria-pressed="false">Keep Screen On</button>` : ""}
+            <div class="stat-actions">
+              ${"wakeLock" in navigator ? `<button class="stat-btn" type="button" id="awake" aria-pressed="false">Keep Screen On</button>` : ""}
+              ${steps.length ? `<button class="btn-primary start-cooking" type="button" id="startCooking">Start Cooking</button>` : ""}
+            </div>
           </div>
           ${r.intro ? `<p class="intro">${esc(r.intro)}</p>` : ""}
           <div class="columns">
@@ -239,6 +245,8 @@
 
     const awake = document.getElementById("awake");
     if (awake) awake.addEventListener("click", toggleWake);
+    const start = document.getElementById("startCooking");
+    if (start && window.CookMode) start.addEventListener("click", () => window.CookMode.open(r));
   }
 
   async function toggleWake() {
@@ -266,19 +274,24 @@
 
   function route() {
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    // On a recipe's own page, show that recipe.
+    const pageSlug = app.dataset.recipe;
+    if (pageSlug) {
+      const r = recipes.find((x) => x.slug === pageSlug);
+      if (r) renderRecipe(r);
+      return;
+    }
+    // Old-style links (index.html#slug) jump to the recipe's own page.
     const slug = decodeURIComponent(location.hash.slice(1));
-    if (!slug) return renderHome();
-    const r = recipes.find((x) => x.slug === slug);
-    if (r) return renderRecipe(r);
-    app.innerHTML = `<div class="wrap"><div class="empty"><h2>This recipe isn't published yet</h2>
-      <p>New and edited recipes show up about a minute after saving. Refresh the page in a moment.</p>
-      <p><a href="#">Back to all recipes</a></p></div></div>`;
+    if (slug && recipes.some((x) => x.slug === slug)) { location.replace(recipeUrl(slug)); return; }
+    renderHome();
   }
 
   window.addEventListener("hashchange", route);
   loadRecipes()
     .then((list) => { recipes = list; route(); })
     .catch(() => {
+      if (app.dataset.recipe) return; // the recipe page already shows a plain version
       app.innerHTML = `<div class="wrap"><div class="empty"><h2>Recipes didn't load</h2>
         <p>The recipe list couldn't be read. If you just set up the site, GitHub Pages may still be building it; refresh in a minute.</p></div></div>`;
     });

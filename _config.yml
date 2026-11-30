@@ -2,6 +2,13 @@
 title: Tomchuk Family Recipes
 collections:
   recipes:
-    output: false
+    output: true          # each recipe gets its own page at r/<name>/
+    permalink: /r/:name/
+defaults:
+  - scope:
+      path: ""
+      type: recipes
+    values:
+      layout: recipe
 exclude:
   - README.md

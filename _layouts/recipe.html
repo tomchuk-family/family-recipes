@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../../">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{var t=localStorage.getItem("recipeSiteTheme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍳</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recipes">
+<title>{{ page.title | escape }}</title>
+{%- comment -%} Split the ingredient and step text into lines, skipping # headings. {%- endcomment -%}
+{%- assign ing = "" | split: "" -%}
+{%- assign ing_raw = page.ingredients | newline_to_br | split: "<br />" -%}
+{%- for line in ing_raw -%}{%- assign t = line | strip -%}{%- assign first = t | slice: 0 -%}
+{%- if t != "" and first != "#" -%}{%- assign ing = ing | push: t -%}{%- endif -%}{%- endfor -%}
+{%- assign steps = "" | split: "" -%}
+{%- assign steps_raw = page.steps | newline_to_br | split: "<br />" -%}
+{%- for line in steps_raw -%}{%- assign t = line | strip -%}{%- assign first = t | slice: 0 -%}
+{%- if t != "" and first != "#" -%}{%- assign steps = steps | push: t -%}{%- endif -%}{%- endfor %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": {{ page.title | jsonify }},
+  {%- if page.intro and page.intro != "" %}
+  "description": {{ page.intro | strip | jsonify }},{% endif %}
+  {%- if page.dish and page.dish != "" %}
+  "recipeCategory": {{ page.dish | jsonify }},{% endif %}
+  {%- if page.serves and page.serves != "" %}
+  "recipeYield": {{ page.serves | jsonify }},{% endif %}
+  {%- if page.from and page.from != "" %}
+  "author": { "@type": "Person", "name": {{ page.from | jsonify }} },{% endif %}
+  {%- if page.photo and page.photo != "" %}
+  "image": [{{ site.github.url | append: "/" | append: page.photo | jsonify }}],{% endif %}
+  "recipeIngredient": {{ ing | jsonify }},
+  "recipeInstructions": [{% for s in steps %}
+    { "@type": "HowToStep", "text": {{ s | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}
+  ]
+}
+</script>
+</head>
+<body>
+<main id="app" aria-live="polite" data-recipe="{{ page.slug }}">
+  <article class="wrap plain-recipe">
+    <p><a href="./">‹ Recipes</a></p>
+    <h1>{{ page.title | escape }}</h1>
+    {% if page.from and page.from != "" %}<p>From {{ page.from | escape }}</p>{% endif %}
+    <h2>Ingredients</h2>
+    <ul>{% for i in ing %}<li>{{ i | escape }}</li>{% endfor %}</ul>
+    <h2>Directions</h2>
+    <ol>{% for s in steps %}<li>{{ s | escape }}</li>{% endfor %}</ol>
+  </article>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/shared.js"></script>
+<script src="assets/subs.js"></script>
+<script src="assets/cook.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

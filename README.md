@@ -53,3 +53,16 @@ much to use for that recipe (for example, ½ cup chopped onion → about 1½ tsp
 onion powder). The substitutions and conversion rates live in
 `assets/subs.js`; each one is a short, readable entry you can edit or copy to
 add new ones.
+
+## Recipe pages and Cook Mode
+
+Every recipe has its own page at `r/<recipe-name>/`, built automatically by
+GitHub Pages from `_layouts/recipe.html`. Each page includes standard recipe
+markup so devices and browsers that recognize recipes (like Safari's Start
+Cooking) can pick it up.
+
+The Start Cooking button on a recipe page opens Cook Mode: one step at a
+time in large type, Back/Next buttons (or swipe), an ingredients checklist,
+and a timer for any time mentioned in a step. Tap the highlighted time to
+start it; several timers can run at once. Tap a running timer to pause it,
+and × to cancel.

@@ -185,7 +185,7 @@
 
       say(status,
         `Saved <b>${esc(d.title)}</b>. It shows up on the site in about a minute. ` +
-        `<a href="index.html#${encodeURIComponent(slug)}">View recipe</a>` +
+        `<a href="r/${encodeURIComponent(slug)}/">View recipe</a>` +
         (existing ? "" : ` or <a href="add.html">add another</a>.`), "ok");
       if (!existing) {
         form.reset();

@@ -1,5 +1,5 @@
 ---
-title: "Brown Butter Churro Cookies"
+title: "Brown Butter Snickerdoodle Cookies"
 dish: "Dessert"
 protein: ""
 from: ""

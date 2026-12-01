@@ -9,7 +9,7 @@ photo: ""
 intro: ""
 ingredients: |
   # Cookie Dough
-  2 1/2 Sticks unsalted butter
+  2 2/3 Sticks unsalted butter
   1 1/3 cups packed light brown sugar
   1/2 cups granulated sugar
   1 large egg
